@@ -80,6 +80,8 @@ return {
     end,
   },
 
+  -- Treesitter (works in both VSCode and regular Neovim)
+  require("user.plugins.treesitter"),
 
   -- Load VSCode-specific or regular Neovim plugins
   vim.g.vscode and require("user.plugins.vscode") or require("user.plugins.editor"),
