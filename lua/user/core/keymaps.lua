@@ -1,0 +1,107 @@
+local keymap = vim.keymap.set
+local opts = { noremap = true, silent = true }
+
+-- ═══════════════════════════════════════════════════════════════════════
+-- COMMON KEYMAPS (Both VSCode and Regular Neovim)
+-- ═══════════════════════════════════════════════════════════════════════
+
+-- Clear search highlights
+keymap("n", "<Esc>", "<cmd>nohlsearch<CR>", { noremap = true, silent = true, desc = "Clear search highlights" })
+
+-- Stay in indent mode
+keymap("v", "<", "<gv", { noremap = true, silent = true, desc = "Indent left" })
+keymap("v", ">", ">gv", { noremap = true, silent = true, desc = "Indent right" })
+
+-- Move text up and down (more universal versions)
+keymap("v", "J", ":m '>+1<CR>gv=gv", { noremap = true, silent = true, desc = "Move selection down" })
+keymap("v", "K", ":m '<-2<CR>gv=gv", { noremap = true, silent = true, desc = "Move selection up" })
+keymap("x", "J", ":move '>+1<CR>gv-gv", { noremap = true, silent = true, desc = "Move selection down" })
+keymap("x", "K", ":move '<-2<CR>gv-gv", { noremap = true, silent = true, desc = "Move selection up" })
+
+-- Maintain cursor position when joining lines
+keymap("n", "J", "mzJ`z", { noremap = true, silent = true, desc = "Join lines" })
+
+-- Center cursor when navigating
+keymap("n", "<C-d>", "<C-d>zz", { noremap = true, silent = true, desc = "Scroll down and center" })
+keymap("n", "<C-u>", "<C-u>zz", { noremap = true, silent = true, desc = "Scroll up and center" })
+keymap("n", "n", "nzzzv", { noremap = true, silent = true, desc = "Next search result" })
+keymap("n", "N", "Nzzzv", { noremap = true, silent = true, desc = "Previous search result" })
+
+-- Paste without overwriting register
+keymap("v", "p", '"_dP', { noremap = true, silent = true, desc = "Paste without overwriting register" })
+
+-- Delete without yanking
+keymap({ "n", "v" }, "<leader>d", '"_d', { noremap = true, silent = true, desc = "Delete without yanking" })
+
+-- System clipboard operations (complementary to VSCode-specific ones)
+keymap("n", "<leader>Y", '"+Y', { noremap = true, silent = true, desc = "Yank line to system clipboard" })
+keymap({ "n", "v" }, "<leader>P", '"+P', { noremap = true, silent = true, desc = "Paste before from system clipboard" })
+keymap({ "n", "v" }, "<leader>yy", '"+yy', { noremap = true, silent = true, desc = "Yank line to system clipboard" })
+
+-- Replace word under cursor
+keymap("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { noremap = true, silent = true, desc = "Replace word under cursor" })
+
+-- Quick save and quit
+keymap("n", "<leader>w", "<cmd>w<CR>", { noremap = true, silent = true, desc = "Save file" })
+keymap("n", "<leader>q", "<cmd>q<CR>", { noremap = true, silent = true, desc = "Quit" })
+keymap("n", "<leader>Q", "<cmd>qa!<CR>", { noremap = true, silent = true, desc = "Force quit all" })
+
+-- Source current file (useful for config development)
+keymap("n", "<leader><leader>", function()
+  vim.cmd("so")
+end, { noremap = true, silent = true, desc = "Source current file" })
+
+-- ═══════════════════════════════════════════════════════════════════════
+-- ENVIRONMENT-SPECIFIC KEYMAPS
+-- ═══════════════════════════════════════════════════════════════════════
+
+if vim.g.vscode then
+  -- VSCode Neovim
+  require("user.vscode.keymaps")
+else
+  -- Regular Neovim specific keymaps
+
+  -- Window navigation
+  keymap("n", "<C-h>", "<C-w>h", opts)
+  keymap("n", "<C-j>", "<C-w>j", opts)
+  keymap("n", "<C-k>", "<C-w>k", opts)
+  keymap("n", "<C-l>", "<C-w>l", opts)
+
+  -- Resize windows with arrows
+  keymap("n", "<C-Up>", ":resize -2<CR>", opts)
+  keymap("n", "<C-Down>", ":resize +2<CR>", opts)
+  keymap("n", "<C-Left>", ":vertical resize -2<CR>", opts)
+  keymap("n", "<C-Right>", ":vertical resize +2<CR>", opts)
+
+  -- Buffer navigation
+  keymap("n", "<S-l>", ":bnext<CR>", opts)
+  keymap("n", "<S-h>", ":bprevious<CR>", opts)
+  keymap("n", "<leader>bd", ":bdelete<CR>", opts)
+
+  -- Quick fix navigation
+  keymap("n", "<leader>cn", "<cmd>cnext<CR>zz", opts)
+  keymap("n", "<leader>cp", "<cmd>cprev<CR>zz", opts)
+  keymap("n", "<leader>co", "<cmd>copen<CR>", opts)
+  keymap("n", "<leader>cc", "<cmd>cclose<CR>", opts)
+
+  -- Location list navigation
+  keymap("n", "<leader>ln", "<cmd>lnext<CR>zz", opts)
+  keymap("n", "<leader>lp", "<cmd>lprev<CR>zz", opts)
+  keymap("n", "<leader>lo", "<cmd>lopen<CR>", opts)
+  keymap("n", "<leader>lc", "<cmd>lclose<CR>", opts)
+
+  -- Make file executable
+  keymap("n", "<leader>x", "<cmd>!chmod +x %<CR>", { silent = true })
+
+  -- Split windows
+  keymap("n", "<leader>sv", "<C-w>v", opts) -- split vertically
+  keymap("n", "<leader>sh", "<C-w>s", opts) -- split horizontally
+  keymap("n", "<leader>se", "<C-w>=", opts) -- make splits equal width
+  keymap("n", "<leader>sx", "<cmd>close<CR>", opts) -- close current split
+
+  -- Tab management
+  keymap("n", "<leader>to", "<cmd>tabnew<CR>", opts) -- open new tab
+  keymap("n", "<leader>tx", "<cmd>tabclose<CR>", opts) -- close current tab
+  keymap("n", "<leader>tn", "<cmd>tabn<CR>", opts) -- next tab
+  keymap("n", "<leader>tp", "<cmd>tabp<CR>", opts) -- previous tab
+end
