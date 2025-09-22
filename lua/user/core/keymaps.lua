@@ -46,10 +46,60 @@ keymap("n", "<leader>w", "<cmd>w<CR>", { noremap = true, silent = true, desc = "
 keymap("n", "<leader>q", "<cmd>q<CR>", { noremap = true, silent = true, desc = "Quit" })
 keymap("n", "<leader>Q", "<cmd>qa!<CR>", { noremap = true, silent = true, desc = "Force quit all" })
 
--- Source current file (useful for config development)
-keymap("n", "<leader><leader>", function()
-  vim.cmd("so")
-end, { noremap = true, silent = true, desc = "Source current file" })
+-- Alternative comment binding - Alt+; acts as gcc (normal mode only)
+keymap("n", "<M-;>", function()
+  require("mini.comment").toggle_lines(vim.fn.line("."), vim.fn.line("."))
+end, { noremap = true, silent = true, desc = "Toggle comment on current line (Alt+;)" })
+
+-- Helper function to clean remote paths
+local function clean_remote_path(filepath)
+  if filepath:match("^vscode%-remote://") then
+    -- Strip everything up to and including the rightmost slash after vscode-remote://
+    return filepath:match("vscode%-remote://[^/]*(/.*)") or filepath
+  end
+  return filepath
+end
+
+-- Copy current file path (only in regular Neovim, VSCode handles this natively)
+if not vim.g.vscode then
+  keymap("n", "<C-c>n", function()
+    local filepath = vim.api.nvim_buf_get_name(0)
+    if filepath and filepath ~= '' then
+      local cleaned_path = clean_remote_path(filepath)
+      vim.fn.setreg('+', cleaned_path)
+      print('Copied: ' .. vim.fs.basename(cleaned_path))
+    else
+      print('No file to copy')
+    end
+  end, { noremap = true, silent = true, desc = "Copy current file path to clipboard" })
+end
+
+-- Copy full path (absolute)
+keymap('n', '<leader>cp', function()
+  local filepath = vim.fn.expand("%:p")
+  local cleaned_path = clean_remote_path(filepath)
+  vim.fn.setreg('+', cleaned_path)
+  print('Copied full path: ' .. cleaned_path)
+end, { desc = "Copy full file path" })
+
+keymap('n', '<leader>cP', function()
+  local filepath = vim.fn.expand("%:p")
+  local cleaned_path = clean_remote_path(filepath)
+  vim.fn.setreg('+', cleaned_path)
+  print('Copied full path: ' .. cleaned_path)
+end, { desc = "Copy full file path" })
+
+-- Copy relative path
+keymap('n', '<leader>cr', function()
+  local filepath = vim.fn.expand("%")
+  local cleaned_path = clean_remote_path(filepath)
+  vim.fn.setreg('+', cleaned_path)
+  print('Copied relative path: ' .. cleaned_path)
+end, { desc = "Copy relative file path" })
+
+
+-- Center current line (Emacs-style C-l)
+keymap("n", "<C-l>", "zz", { noremap = true, silent = true, desc = "Center current line" })
 
 -- ═══════════════════════════════════════════════════════════════════════
 -- ENVIRONMENT-SPECIFIC KEYMAPS
@@ -65,7 +115,7 @@ else
   keymap("n", "<C-h>", "<C-w>h", opts)
   keymap("n", "<C-j>", "<C-w>j", opts)
   keymap("n", "<C-k>", "<C-w>k", opts)
-  keymap("n", "<C-l>", "<C-w>l", opts)
+  -- Note: <C-l> is mapped to center line in common keymaps section
 
   -- Resize windows with arrows
   keymap("n", "<C-Up>", ":resize -2<CR>", opts)

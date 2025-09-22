@@ -1,8 +1,9 @@
 -- Plugins for regular Neovim (not VSCode)
 return {
-  -- Colorscheme
+  -- Colorscheme (disabled in VSCode)
   {
     "folke/tokyonight.nvim",
+    enabled = not vim.g.vscode, -- Explicitly disable in VSCode
     lazy = false,
     priority = 1000,
     config = function()
@@ -21,9 +22,10 @@ return {
     end,
   },
 
-  -- File explorer
+  -- File explorer (disabled in VSCode)
   {
     "nvim-tree/nvim-tree.lua",
+    enabled = not vim.g.vscode, -- Explicitly disable in VSCode
     dependencies = { "nvim-tree/nvim-web-devicons" },
     keys = {
       { "<leader>e", "<cmd>NvimTreeToggle<cr>", desc = "Toggle file explorer" },
@@ -57,9 +59,10 @@ return {
     end,
   },
 
-  -- Fuzzy finder
+  -- Fuzzy finder (disabled in VSCode)
   {
     "nvim-telescope/telescope.nvim",
+    enabled = not vim.g.vscode, -- Explicitly disable in VSCode
     dependencies = {
       "nvim-lua/plenary.nvim",
       { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
@@ -88,9 +91,10 @@ return {
     end,
   },
 
-  -- Statusline
+  -- Statusline (disabled in VSCode)
   {
     "nvim-lualine/lualine.nvim",
+    enabled = not vim.g.vscode, -- Explicitly disable in VSCode
     event = "VeryLazy",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()

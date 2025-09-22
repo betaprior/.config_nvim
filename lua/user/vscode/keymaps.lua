@@ -14,6 +14,10 @@ end
 keymap({"n", "v"}, "<leader>y", '"+y', { silent = true, desc = "Yank to system clipboard" })
 keymap({"n", "v"}, "<leader>p", '"+p', { silent = true, desc = "Paste from system clipboard" })
 
+-- VSCode-specific override for C-l (since VSCode might intercept it)
+keymap("n", "<C-l>", "zz", { silent = false, desc = "Center current line" })
+
+
 -- ═══════════════════════════════════════════════════════════════════════
 -- VSCode Actions
 -- ═══════════════════════════════════════════════════════════════════════
@@ -25,6 +29,26 @@ keymap("n", "<leader><leader>", "", {
   desc = "VSCode omni-search (Cmd+P)"
 })
 
+-- Duplicate binding for <leader><leader> using local leader (,b)
+keymap("n", "<localleader>b", "", {
+  callback = vscode_action('workbench.action.quickOpen'),
+  silent = true,
+  desc = "VSCode omni-search (alternative binding)"
+})
+
+-- Additional duplicate bindings for ergonomic testing
+keymap("n", "<leader>,", "", {
+  callback = vscode_action('workbench.action.quickOpen'),
+  silent = true,
+  desc = "VSCode omni-search (space-comma)"
+})
+
+keymap("n", "<localleader><leader>", "", {
+  callback = vscode_action('workbench.action.quickOpen'),
+  silent = true,
+  desc = "VSCode omni-search (comma-space)"
+})
+
 keymap({"n", "v"}, "<leader>/", "", {
   callback = vscode_action('workbench.action.findInFiles'),
   silent = true,
@@ -32,7 +56,7 @@ keymap({"n", "v"}, "<leader>/", "", {
 })
 
 -- General VSCode commands
-keymap({"n", "v"}, "<leader>t", "", {
+keymap({"n", "v"}, "<leader>ot", "", {
   callback = vscode_action('workbench.action.terminal.toggleTerminal'),
   silent = true,
   desc = "Toggle terminal"
@@ -74,6 +98,62 @@ keymap({"n", "v"}, "<leader>cp", "", {
   silent = true,
   desc = "Command palette"
 })
+
+-- ═══════════════════════════════════════════════════════════════════════
+-- Development Tools & Extensions
+-- ═══════════════════════════════════════════════════════════════════════
+
+-- DevMate (code-compose) bindings
+keymap({"n", "v"}, "<leader>oi", "", {
+  callback = vscode_action('code-compose.show-inline-chat'),
+  silent = true,
+  desc = "Open devmate inline"
+})
+keymap({"n", "v"}, "<leader>od", "", {
+  callback = vscode_action('code-compose.chat.toggle'),
+  silent = true,
+  desc = "Toggle devmate"
+})
+
+-- Additional command palette binding
+keymap({"n", "v"}, "<leader>oc", "", {
+  callback = vscode_action('workbench.action.showCommands'),
+  silent = true,
+  desc = "Open command palette"
+})
+
+-- Yazi file manager toggle
+keymap({"n", "v"}, "<leader>.", "", {
+  callback = vscode_action('yazi-vscode.toggle'),
+  silent = true,
+  desc = "Toggle Yazi file manager"
+})
+
+-- Open terminal in current file directory
+keymap({"n", "v"}, "<leader>oT", "", {
+  callback = function()
+    require('vscode').action('workbench.action.terminal.new', {
+      args = { cwd = "${fileDirname}" }
+    })
+  end,
+  silent = true,
+  desc = "Open terminal in current file directory"
+})
+
+-- BigGrep search
+keymap({"n", "v"}, "<leader>os", "", {
+  callback = vscode_action('nuclide-biggrep:quick-search'),
+  silent = true,
+  desc = "BigGrep pane"
+})
+
+-- Navigation
+-- Note: g; is available natively via VSCode Neovim extension
+-- keymap("n", "g;", "", {
+--   callback = vscode_action('workbench.action.navigateToLastEditLocation'),
+--   silent = true,
+--   desc = "Go to last edit location"
+-- })
 keymap({"n", "v"}, "<leader>pr", "", {
   callback = vscode_action('code-runner.run'),
   silent = true,
@@ -139,7 +219,7 @@ keymap({"n", "v"}, "<leader>pe", "", {
 -- ═══════════════════════════════════════════════════════════════════════
 
 -- UI toggles
-keymap({"n", "v"}, "<leader>fe", "", {
+keymap({"n", "v"}, "<leader>ts", "", {
   callback = vscode_action('workbench.action.toggleSidebarVisibility'),
   silent = true,
   desc = "Toggle sidebar"
@@ -189,4 +269,50 @@ keymap({"n", "v"}, "<leader>gr", "", {
   callback = vscode_action('references-view.findReferences'),
   silent = true,
   desc = "Find references"
+})
+
+-- Version control
+keymap({"n", "v"}, "<leader>g", "", {
+  callback = vscode_action('fb-hg.toggle-interactive-smartlog'),
+  silent = true,
+  desc = "Toggle interactive smartlog"
+})
+
+-- ═══════════════════════════════════════════════════════════════════════
+-- Buffer/Editor Management
+-- ═══════════════════════════════════════════════════════════════════════
+
+-- Switch to last buffer (Alt-Tab style toggle) - same as Ctrl+Tab
+keymap({"n", "v"}, "<leader><tab>", "", {
+  callback = vscode_action('workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup'),
+  silent = true,
+  desc = "Switch to previous editor (Ctrl+Tab behavior)"
+})
+
+-- Alternative: Try tab switching if the above doesn't work well
+-- keymap({"n", "v"}, "<leader><tab>", "", {
+--   callback = vscode_action('workbench.action.previousEditor'),
+--   silent = true,
+--   desc = "Switch to previous editor (tab-like)"
+-- })
+
+-- Keep native Vim alternate buffer behavior
+-- Note: <C-^> should work natively in VSCode Neovim for true buffer toggle
+
+-- ═══════════════════════════════════════════════════════════════════════
+-- Emacs-style Window Splitting
+-- ═══════════════════════════════════════════════════════════════════════
+
+-- Emacs-style horizontal split (C-x 2)
+keymap({"n", "v"}, "<C-x>2", "", {
+  callback = vscode_action('workbench.action.splitEditorDown'),
+  silent = true,
+  desc = "Split window horizontally"
+})
+
+-- Emacs-style vertical split (C-x 3)
+keymap({"n", "v"}, "<C-x>3", "", {
+  callback = vscode_action('workbench.action.splitEditorRight'),
+  silent = true,
+  desc = "Split window vertically"
 })
